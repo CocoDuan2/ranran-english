@@ -16,8 +16,8 @@ const audioGuide = (() => {
   }
   function pace(style) {
     if(style==="phonics") return .68;
-    if(style==="starter") return .88;
-    return .96;
+    if(style==="starter") return .82;
+    return .90;
   }
   function unlock() {
     if (!settings.sound) return;
