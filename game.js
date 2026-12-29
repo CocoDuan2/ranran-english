@@ -68,17 +68,20 @@ function tool(act,img,title,visible=false){
   return `<button class="tool" data-act="${act}" title="${title}" aria-label="${title}">${icon(img)}${visible?`<span>${title}</span>`:""}</button>`;
 }
 function header(){
-  const stars=current ? progress.stars : entries.reduce((total,entry)=>total+entry.progress.stars,0);
+  const parent=`<button class="tool parent" data-act="parents" aria-haspopup="dialog">${icon(settings.sound?"grid":"mute")}家长</button>`;
+  const bar=$("#bar");
+  if(round?.q){
+    bar.innerHTML=`<button class="tool go-back" data-act="home" aria-label="返回教材">${icon("next")}</button>
+      <div class="meta"><div class="stars" aria-label="本轮星星">${stars()}</div>
+      <strong>${round.index+1} / ${round.list.length}</strong></div>${parent}`;
+    return;
+  }
+  const total=current ? progress.stars : entries.reduce((sum,entry)=>sum+entry.progress.stars,0);
   const nav=current ?
-    `<button class="tool site-return" data-act="library">${icon("home")}<span>然然首页</span></button>`+
-    (round ? `<button class="tool return" data-act="home" aria-label="选玩法" title="选玩法">${icon("grid")}<span>选玩法</span></button>
-      <b class="round-title"><span lang="en">${current.title}</span>${round.name}</b>` :
-      `<div class="range">${current.range}</div>`) :
+    `<button class="tool site-return" data-act="library">${icon("home")}<span>然然首页</span></button>` :
     `<div class="brand"><span>${bear}</span>我的书架</div>`;
-  $("#bar").innerHTML=nav + `<div class="tools"><span class="total" aria-label="${current?"本册":"累计"} ${stars} 颗星">${icon("star")}<b>${stars}</b></span>
-      ${tool("sound",settings.sound?"sound":"mute",settings.sound?"静音":"打开声音")}
-      ${hasFull?tool("full",isFull()?"exit":"full",isFull()?"退出全屏":"全屏"):""}
-      ${tool("help","help","家长指南",true)}</div>`;
+  bar.innerHTML=nav + `<div class="tools"><span class="total" aria-label="${current?"本册":"累计"} ${total} 颗星">${icon("star")}<b>${total}</b></span>
+    ${parent}</div>`;
 }
 function entryCard(entry){
   const played=entry.questions.filter(q=>entry.progress.plays[q.id]).length;
@@ -106,9 +109,9 @@ function shelf(){
 }
 function siteHelp(){
   dialog("家长指南",`<div class="guide">
-    <p>在书架上点一本书，就能选单元、选玩法。练习中点「选玩法」回到本册，点「然然首页」回到书架。</p>
-    <p>首页的星星是总数，进入书本后显示本册的星星。练习进度和「再练练」分别保存在各册里。</p>
-    <p>练习会自动用本机英语语音读题，优先美式英语。点顶栏喇叭可以静音或打开声音。进度和静音状态保存在本机当前浏览器。无录音、无打分。</p>
+    <p>选一本书，点「开始玩」。想指定范围就点「换单元」。左上角返回上一页。</p>
+    <p>点右上角「家长」可以开关声音、选玩法和调题量。做题时也可以在这里标记「再练练」或「已掌握」。</p>
+    <p>默认使用本机英语语音，优先美音。学习记录只保存在当前浏览器。无录音、无打分。</p>
   </div>`);
 }
 function route(){
@@ -138,24 +141,39 @@ function home(focusUnit=false){
   audioGuide.stop();
   header();
   const list=filtered();
-  const selection = [...topics].map(([id,name])=>
-    `<button data-act="unit" data-value="${id}" aria-label="${scopeName(id)}" aria-pressed="${progress.unit===id}">${id>0?`<b>${id}</b>`:""}${name}</button>`
-  ).join("");
-  main.innerHTML=`<section class="hero" aria-label="开始练习">
+  const scope=progress.unit;
+  const preview=scope ? list.filter(q=>q.mode==="word").map(q=>q.image) : ["pencil","car","rabbit","ball"];
+  const title=scope===0 ? "全部单元" : scope==="cast" ? "Hello! · 认识角色" : scopeName(scope);
+  const detail=scope>0 ? lessonTitles.get(scope)+" · " : "";
+  main.innerHTML=`<section class="hero book-hero">
     <div class="scenery"></div>${bear}
     <div class="welcome"><h1 lang="en">${current.title}<i></i></h1>
-    <p class="selected-scope" aria-live="polite">${progress.unit>0?`${progress.unit} · ${lessonTitles.get(progress.unit)}`:scopeName(progress.unit)} · 共 ${list.length} 题</p>
-    <div class="quick">
-      <button class="primary" data-act="start" data-value="mix">${icon("dice")}随机挑战 <b>${Math.min(progress.length,list.length)} 题</b></button>
-      <button class="secondary" data-act="review">${icon("heart")}再练练 <b>${again().length}</b></button>
-    </div></div>
+    <p class="range">${current.range}</p></div>
   </section>
-  <div class="filters">
-    <h2>选单元</h2>
-    <div class="units" role="group" aria-label="选择开篇或单元">${selection}</div>
-  </div>
-  <div class="mode-head">
-    <h2>选玩法</h2>
+  <section class="lesson" aria-label="开始练习">
+    <div class="lesson-head">
+      <div><h2>${title}</h2><p class="selected-scope" aria-live="polite">${detail}已玩 ${countSeen(list)} / ${list.length} 题</p></div>
+      <button class="swap" data-act="units" aria-haspopup="dialog">${icon("repeat")}换单元</button>
+    </div>
+    <div class="samples" aria-hidden="true">${preview.map(picture).join("")}</div>
+    <div class="quick"><button class="primary" data-act="start" data-value="mix">${icon("play")}开始玩 <b>${Math.min(progress.length,list.length)} 题</b></button></div>
+  </section>`;
+  if(focusUnit) $('.swap').focus({preventScroll:true});
+  else enter();
+}
+function showUnits(){
+  const thumbnails = new Map([[0,"bear"],["cast","gina"],[1,"bag"],[2,"red"],[3,"dad"],[4,"car"],[5,"three"],[6,"rabbit"]]);
+  const selection=[...topics].map(([id,name])=>
+    `<button data-act="unit" data-value="${id}" aria-label="${scopeName(id)}" aria-pressed="${progress.unit===id}">
+      ${picture(thumbnails.get(id))}<span>${id>0?`<b>${id}</b> `:""}${name}</span>
+    </button>`
+  ).join("");
+  dialog("换单元",`<div class="units" role="group" aria-label="选择开篇或单元">${selection}</div>`);
+}
+function practiceOptions(){
+  const list=filtered();
+  return `<div class="mode-head">
+    <h3>${scopeName(progress.unit)} · 共 ${list.length} 题</h3>
     <label class="round-size">每轮最多 <strong>${progress.length}</strong> 题 ${icon("down")}
       <select aria-label="每轮题数">${[5,6,7,8,9,10].map(n=>`<option ${n===progress.length?"selected":""} value="${n}">${n} 题</option>`).join("")}</select>
     </label>
@@ -166,13 +184,27 @@ function home(focusUnit=false){
     const seen=countSeen(subset);
     return `<button data-act="start" data-value="${kind}" class="game ${kind}">
       ${sticker(kind)}<span class="caption"><b>${name}</b><small>${seen?`已玩 ${seen} / ${subset.length} 题`:`${subset.length} 道题`}</small></span>
-      <span class="play-dot">${icon("play")}</span>
     </button>`;
-  }).join("")}</div>`;
-  if(focusUnit) $('.units [aria-pressed="true"]').focus({preventScroll:true});
-  else enter();
+  }).join("")}</div>
+  <button class="review-link" data-act="review">${icon("heart")}再练练 <b>${again().length}</b>${icon("next")}</button>`;
 }
-
+function parents(){
+  let content="";
+  if(round?.q){
+    const q=round.q, details=addons(q);
+    content=`<h3 class="question-label">${label(q)} · ${modes[activeQuestion().mode]}</h3>
+      <div class="marks">${markings(q)}</div>
+      ${details?`<div class="extra">${details}</div>`:""}`;
+  }else if(current && !round) content=practiceOptions();
+  dialog("家长",`<div class="parent-menu">${content}
+    <div class="settings">
+      ${tool("sound",settings.sound?"sound":"mute",settings.sound?"静音":"打开声音",true)}
+      ${hasFull?tool("full",isFull()?"exit":"full",isFull()?"退出全屏":"全屏",true):""}
+      ${tool("help","help","家长指南",true)}
+      ${round?.q?tool("library","home","然然首页",true):""}
+    </div>
+  </div>`);
+}
 function dialog(title,content){
   audioGuide.stop();
   panel.innerHTML=`<div class="dialog-head"><h2 id="panel-title">${title}</h2>${tool("close","close","关闭")}</div>${content}`;
@@ -199,15 +231,11 @@ function lessonSummary(){
 function help(){
   const voice=audioGuide.choose();
   dialog("家长指南",`<div class="guide">
-  <p>点「然然首页」回到书架，练习中点「选玩法」回到本册。先让孩子听问题，等她自己说。已经能说整句，就直接标记，不用逐步点按钮。</p>
+  <p>点「开始玩」随机练习当前单元，点「换单元」选范围。想单独练一种玩法、调整题量或查看「再练练」，在教材页点「家长」。</p>
   <h3>孩子只说了 Rabbit？</h3>
-  <p>点「帮我开个头」，小熊只说 “It's a…” 就停下。等她接上 rabbit，给她一点时间。</p>
-  <p>想听示范就点图片或「听整句」，听 “It's a rabbit.”。再点「自己说一遍」，提示会藏起来，小熊重新问 “What is it?”，让她从头说完整。</p>
-  <p>「听单词」只读单词。动物图可追问动作，点数时逐个数，找大小时点选。每题完成得一颗星，重复听不重复加星。</p>
-  <h3>选单元，再选玩法</h3>
-  <p>选 Hello! 或一个单元，只显示有题的玩法。「随机挑战」和「再练练」也跟着范围走。选「全部」能看到六种玩法和本册所有再练标记。</p>
-  <p>「看图说整句」练单元句型，点「听单词」练老师的认词卡。「看图回答」保留老师的物品和宠物问句，开篇还可练自我介绍。数完可以点「听词组」听单复数。遇到 The bird can…，停下来让孩子接一个动作。</p>
-  <p>选「已掌握」或「再练练」记录感受，再点一次可取消。每轮优先新题，题目少时按实际数量出题。</p>
+  <p>点「提示」，小熊说 “It's a…” 就停下，等她接上 rabbit。点图片可以听 “It's a rabbit.”。点「我来说」藏起答案，再听问题，鼓励她说整句。能自己说出来就直接点「下一题」。</p>
+  <p>数数题逐个点图，数完点「听整句」。比大小时点大图。做题时打开「家长」可以听单词、追问动作、重新数或听拼读示范，选项随题目变化。</p>
+  <p>在「家长」里点「已掌握」或「再练练」做标记，再点一次可取消。每题最多一颗星。左上角返回教材，选「全部」可查看全册再练记录。</p>
   <h3>听与说</h3>
   <p id="voice-name"></p>
   <p>若没有出声，请确认设备音量，打开声音后点问题旁的小喇叭，也可以由家长慢读屏幕上的英文，停一停，请孩子跟读。不会录音或自动评分。</p>
@@ -236,7 +264,7 @@ function help(){
   <p>已玩 ${countSeen(bank)} / ${bank.length} 题，已掌握 ${bank.filter(q=>progress.marks[q.id]==="master").length} 题。仅供家庭私用。</p>
   <p>题图来自老师提供的 Super Safari 1 第 1–6 单元复习单。词卡原标注为 Super Safari Level 1 © Cambridge University Press 2015。其余图片权利归原权利人所有。</p>
   </div>`);
-  $("#voice-name").textContent=voice?`自动使用本机合成语音 ${voice.name}（${voice.lang}）。点顶栏喇叭可以静音或打开声音。`:"暂未找到本机英语语音，请由家长领读，也可以在系统中启用美式英语语音后重试。";
+  $("#voice-name").textContent=voice?`自动使用本机合成语音 ${voice.name}（${voice.lang}）。在「家长」里可以静音或打开声音。`:"暂未找到本机英语语音，请由家长领读，也可以在系统中启用美式英语语音后重试。";
 }
 function review(){
   const list=again();
@@ -245,7 +273,7 @@ function review(){
     `<p>${note}</p>
     <button class="primary" data-act="start" data-value="review">${icon("play")}开始再练练</button>
     <div class="review-list">${list.map(q=>`<div>${picture(q.image||q.pictures[0])}<div><small>${label(q)} · ${modes[q.mode]}</small><b lang="en">${q.prompt}</b></div><button data-act="remove" data-value="${q.id}">移除</button></div>`).join("")}</div>` :
-    `<div class="empty">${bear}<p>这个范围还没有再练标记。<br>练习时点「再练练」就能加入。</p>${progress.unit?`<p>${note}</p>`:""}<button class="primary" data-act="close">去选游戏</button></div>`);
+    `<div class="empty">${bear}<p>这个范围还没有再练标记。<br>练习时在「家长」里点「再练练」就能加入。</p>${progress.unit?`<p>${note}</p>`:""}<button class="primary" data-act="close">知道了</button></div>`);
 }
 function shuffle(list){
   const copy=list.slice();
@@ -273,7 +301,6 @@ function start(kind){
   if(!list.length) return;
   panel.close();
   round={kind,name:modes[kind] || (kind==="mix"?"随机挑战":"再练练"), list:pick(list), index:0, stars:0};
-  header();
   showQuestion();
 }
 
@@ -325,33 +352,33 @@ function drawQuestion(){
   round.count=0;
   round.revealed=false;
   const {prompt}=activeQuestion();
-  const tip = q.complete ? "接上小鸟的动作，再说整句" : q.id==="hello-name" ? "打个招呼，介绍自己" :
-    q.mode==="count" ? "点一点，数完试着说整句" : q.mode==="big" ? "选出大的，再说整句" : "先听问题，试着说整句";
-  const extra=round.follow || q.extra;
-  const activity=round.follow ? "move" : q.mode;
-  const details=addons(q);
+  header();
+  const tip = q.mode==="count" ? "点一点，数一数" : q.mode==="big" ? "选出大的那一个" : "点图片听整句";
   main.innerHTML=`<section class="practice ${q.mode}-mode">
-    <div class="meta"><span>${label(q)}${round.kind!==activity?` · ${modes[activity]}`:""}${extra?" · 拓展":""}</span>
-    <div class="stars" aria-label="本轮星星">${stars()}</div><strong>${round.index+1} / ${round.list.length}</strong></div>
     <div class="board">
       <h1 lang="en"><button data-act="replay" title="再听一次" aria-label="再听一次">${icon("sound")}</button><span>${prompt}</span></h1>
       <div class="visual">${stage(q)}</div>
       <div class="reply" aria-live="polite">${tip}</div>
-      ${details?`<div class="extra">${details}</div>`:""}
       <div id="voice-note" role="status"></div>
     </div>
     <div class="controls" role="group" aria-label="整句练习">
-      <button class="cue" data-act="starter">${icon("cue")}帮我开个头</button>
-      <button class="listen" data-act="answer">${icon("answer")}听整句</button>
-      <button class="solo" data-act="solo">${icon("repeat")}自己说一遍</button>
-    </div>
-    <div class="practice-footer">
-      <div class="marks">${markings(q)}</div>
+      <button class="cue" data-act="starter">${icon("cue")}提示</button>
       <button class="primary" data-act="next">${round.index+1===round.list.length?"完成":"下一题"}${icon("next")}</button>
     </div>
   </section>`;
   enter();
   speakPrompt();
+}
+function promptButton(action){
+  const steps={
+    starter:["cue","cue","提示"],
+    answer:["listen","answer","听整句"],
+    solo:["solo","repeat","我来说"]
+  };
+  const button=$(".controls button"), [style,img,text]=steps[action];
+  button.dataset.act=action;
+  button.className=style;
+  button.innerHTML=icon(img)+text;
 }
 function speakPrompt(){
   const q=activeQuestion();
@@ -366,8 +393,6 @@ function earn(){
   const id=round.q.id;
   progress.plays[id]=(progress.plays[id]||0)+1;
   save();
-  $(".total b").textContent=progress.stars;
-  $(".total").setAttribute("aria-label",`本册 ${progress.stars} 颗星`);
   $(".stars").innerHTML=stars();
   if(round.index<round.list.length-1 || round.revealed) audioGuide.star();
 }
@@ -390,10 +415,12 @@ function showLine(text, note="", style="line") {
 }
 function starter(){
   clearClues();
+  promptButton("answer");
   showLine(activeQuestion().starter,"","starter");
 }
 function solo(){
   clearClues();
+  promptButton("starter");
   $(".reply").textContent="轮到你啦，自己说一遍";
   speakPrompt();
 }
@@ -412,9 +439,11 @@ function answer(){
   }
   round.revealed=true;
   earn();
+  promptButton("solo");
   showLine(q.answer);
 }
 function extraReading(part){
+  promptButton("solo");
   const q=activeQuestion();
   if(part==="name") return showLine(q.key.toUpperCase(),"字母名");
   if(part==="initial") return showLine(`${q.word}, ${q.pair}`,q.hint,"phonics");
@@ -422,12 +451,12 @@ function extraReading(part){
   showLine(q.word);
 }
 function countItem(button){
-  if(button.getAttribute("aria-pressed")==="true") return;
+  if(round.revealed || button.getAttribute("aria-pressed")==="true") return;
   button.setAttribute("aria-pressed","true");
   const word=numbers[round.count++];
   button.querySelector("b").textContent=round.count;
   showLine(word,round.count===round.q.pictures.length ? "试着说整句" : "");
-  if(round.count===round.q.pictures.length) earn();
+  if(round.count===round.q.pictures.length){ earn(); promptButton("answer"); }
 }
 function chooseItem(button){
   if (button.classList.contains("big")) { answer(); return; }
@@ -442,12 +471,13 @@ function next(){
   if(++round.index<round.list.length) return showQuestion();
   const more=round.kind!=="review" || again().length;
   round.q=null;
+  header();
   main.innerHTML=`<section class="finish">
     <div class="award">${bear}${icon("star")}</div>
     <h1 lang="en">Great job!</h1>
     <div class="stars">${stars()}</div>
     <p>收集了 <b>${round.stars}</b> 颗星星！</p>
-    <div class="quick"><button data-act="home" class="secondary">${icon("home")}选玩法</button>
+    <div class="quick"><button data-act="home" class="secondary">${icon("home")}返回教材</button>
       ${more?`<button class="primary" data-act="start" data-value="${round.kind}">${icon("repeat")}再玩一轮</button>`:
       '<button class="primary" data-act="start" data-value="mix">随机挑战</button>'}</div>
   </section>`;
@@ -468,12 +498,14 @@ for(const name of ["fullscreenchange","webkitfullscreenchange"]) document.addEve
 let lastAction="",lastTime=0;
 function handle(action,value,button){
   const now=performance.now();
-  if(action!=="item" && action!=="choose" && action!=="unit" &&
-     action===lastAction && now-lastTime<(action==="next"?450:260)) return;
+  if(action==="next" && lastAction==="next" && now-lastTime<450) return;
   lastAction=action;
   lastTime=now;
   audioGuide.unlock();
+  if(panel.open && !["help","review","remove","master","review-mark"].includes(action)) panel.close();
   switch(action){
+    case "parents": return parents();
+    case "units": return showUnits();
     case "library": return navigate();
     case "open": return navigate(value);
     case "home": return home();
@@ -482,7 +514,6 @@ function handle(action,value,button){
     case "review": return review();
     case "remove":
       delete progress.marks[value]; save();
-      $('.quick [data-act="review"] b').textContent=again().length;
       return review();
     case "unit":
       progress.unit=topics.has(value) ? value : Number(value);
@@ -505,7 +536,7 @@ function handle(action,value,button){
     case "starter": return starter();
     case "solo": return solo();
     case "answer": return answer();
-    case "phrase": return showLine(round.q.phrase);
+    case "phrase": promptButton("solo"); return showLine(round.q.phrase);
     case "name": case "word": case "initial": case "example": return extraReading(action);
     case "item": return countItem(button);
     case "choose": return chooseItem(button);
@@ -530,6 +561,7 @@ document.addEventListener("click",event=>{
   if(!button || button.disabled) return;
   handle(button.dataset.act,button.dataset.value,button);
 });
+panel.addEventListener("close",()=>{if(!panel.open) panel.replaceChildren()});
 panel.addEventListener("cancel",()=>audioGuide.stop());
 document.addEventListener("change",e=>{
   if(!e.target.matches(".round-size select")) return;

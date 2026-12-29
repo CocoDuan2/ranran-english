@@ -39,8 +39,8 @@ img{user-select:none;-webkit-user-select:none}
 .heart{stroke:#d5574c;fill:#ff9e88}
 .selected-scope{margin:0 0 .8em .18em;color:#3c4934;font-size:1.07em}
 .welcome .primary b{font-size:.86em}
-.filters{margin:clamp(19px,2.8vh,34px) 0 .65em;gap:1em}
-.filters h2,.mode-head h2{font-size:1.12em;white-space:nowrap}
+
+
 .units{gap:.52em;flex:1}
 .units button{flex:1 0 auto;gap:.42em;border-radius:1.45em;padding:0 .52em;min-height:max(44px,2.65em);background:#fffdf7;border:1px solid #ecdec6;white-space:nowrap;box-shadow:0 2px #f1e6d1}
 .units button b{font:800 1em var(--round);color:var(--teal)}
@@ -63,14 +63,14 @@ img{user-select:none;-webkit-user-select:none}
 .caption{display:grid;justify-items:start;gap:.4em;white-space:nowrap}
 .caption b{font-size:clamp(1.26em,1.65vw,1.43em);line-height:1.35;font-weight:800}
 .caption small{font-size:.88em;color:#665340}
-.play-dot{height:1.94em;width:1.94em;border-radius:100%;display:grid;place-items:center;background:#ffffffbd;margin-left:auto;color:#765436;flex-shrink:0}
-.play-dot .icon{width:1.1em}
-.round-title{font-size:1.18em}
-.round-title span{padding-right:.9em;margin-right:.9em;border-right:2px solid #e9d7bc}
+
+
+
+
 .tool.return{white-space:nowrap}
 #app:has(.practice){min-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(22px,env(safe-area-inset-bottom)));display:flex;flex-direction:column}
 main:has(.practice){display:flex;flex:1}
-.practice{grid-template-rows:auto 1fr auto auto;width:min(100%,56em);margin:0 auto;display:grid;gap:var(--gap)}
+.practice{grid-template-rows:1fr auto;width:min(100%,56em);margin:0 auto;display:grid;gap:var(--gap)}
 .meta{font-size:1em;justify-content:space-between;color:#665543;gap:6px}
 .meta strong{font:800 1.18em var(--round)}
 .stars{justify-content:center;gap:.33em}
@@ -81,8 +81,8 @@ main:has(.practice){display:flex;flex:1}
 .board h1{display:flex;justify-content:center;align-items:center;gap:.34em;font-size:clamp(2em,3.2vw,3em);line-height:1.2;letter-spacing:-.025em;align-self:center}
 .board h1 button{background:#e0f5f3;color:#116b60;border-radius:50%;width:1.25em;height:1.25em;flex:none;padding:0}
 .board h1 button .icon{width:60%;height:60%}
-.practice-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.practice-footer .primary{padding:.4em 1.3em;min-height:max(48px,2.55em);font-size:1.06em}
+
+
 .visual{width:100%;height:100%;contain:size;min-height:135px;display:flex;justify-content:center;align-items:center}
 
 .photo,.item,.choice{padding:0;height:100%;width:100%;border-radius:1.2em;position:relative;min-height:0;min-width:0}
@@ -113,7 +113,7 @@ main:has(.practice){display:flex;flex:1}
 #voice-note:empty,#save-note:empty{display:none}
 #save-note{margin:1em auto;text-align:center}
 .controls{gap:1em;justify-content:center;margin-top:4px}
-.controls button{flex:1;--base:#e8d4b0}
+.controls button{flex:1}
 .controls .listen{--bg:#c2ebdf;--base:#9dccbe;color:#134d44}
 .controls .cue{--bg:#ffe6aa;--base:#edc779;color:#69430d}
 .controls .solo{--bg:#d9ebff;--base:#adcdeb;color:#24496f}
@@ -162,24 +162,24 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
 @media(max-width:1000px){
   .units{gap:6px}
   .units button{padding:0 5px;font-size:.95em}
-  .filters{gap:.58em}
+
   .caption b{font-size:1.1em}
-  .play-dot{font-size:.8em}
+
   .welcome{padding-left:5%}
   .game{min-height:clamp(115px,18vh,158px)}
   .hero{min-height:clamp(184px,26vh,284px)}
   .hero>.bear{width:34%;right:8%}
 }
 @media(max-width:865px){
-  .filters h2,.game .play-dot{display:none}
+
   .units button{font-size:.9em;padding:0 3px;gap:.28em}
   .game{justify-content:center;padding:10px 4px;gap:5%}
   .caption b{font-size:1.15em}
   .sticker{width:39%}
   .tools{gap:8px}
   .controls button,.quick button{font-size:1.05em;padding:.55em 1em}
-  .round-title{font-size:1em}
-  .round-title span{display:none}
+
+
   #bar{gap:10px}
 }
 @media(max-width:740px),(max-width:980px) and (orientation:portrait){
@@ -207,7 +207,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   body{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   #bar{min-height:46px;gap:4px}
   .brand{font-size:.98em;gap:4px;letter-spacing:0}
-  .round-title,.game .play-dot{display:none}
+
   .brand span{width:1.92em}
   .tools{gap:6px}
   .total,.tools .tool,.tool:not(.return):has(.icon:only-child){min-width:44px;width:44px;min-height:44px;height:44px}
@@ -222,7 +222,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .welcome .quick button{min-height:44px;padding:.44em 1.05em;font-size:1em;box-shadow:0 4px 0 var(--base);border-radius:1.1em}
   .selected-scope{font-size:clamp(12px,3.5vw,16px);margin:0 0 .65em}
   .hero:has(.selected-scope) h1{margin-bottom:6px}
-  .filters{margin:16px 0 5px}
+
   .units{gap:6px}
   .units button{font-size:clamp(.8em,3.9vw,1em);min-width:0;border-radius:15px;padding:0;gap:.18em}
   .round-size{margin-left:auto;height:44px;font-size:.92em;background:none;box-shadow:none;border:none;padding:0 .25em}
@@ -254,8 +254,8 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .controls button{flex:1;flex-direction:column;font-size:clamp(.91em,4vw,1.04em);gap:3px;padding:.38em .18em;min-height:62px;border-radius:18px}
   .controls button .icon{width:22px;height:22px}
   .board h1{font-size:clamp(1.32em,6.1vw,1.9em)}
-  .practice-footer{gap:6px}
-  .practice-footer .primary{font-size:.98em;padding:.5em .82em;gap:.35em}
+
+
   .marks span{display:none}
   .extra button{padding:.5em .75em}
   .reply{min-height:2.1em}
@@ -271,7 +271,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .tools{gap:4px}
   .controls button{font-size:.88em;gap:2px}
   .marks button{gap:3px;padding:.35em .55em}
-  .practice-footer .primary{padding:.4em .62em}
+
   .extra button{padding:.38em .52em}
   .board h1{font-size:1.23em}
   .visual{min-height:94px}
@@ -292,8 +292,8 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .welcome{padding:5px 0 12px 5%}
   .welcome h1{font-size:33px;margin-bottom:5px}
   .quick button{min-height:44px}
-  .filters{margin:10px 0 8px}
-  .filters h2{display:none}
+
+
   .units{display:flex;gap:4px}
   .units button{padding:0 3px;font-size:clamp(12px,1.9vw,16px)}
   .selected-scope{font-size:.9em;margin-bottom:5px}
@@ -306,14 +306,14 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .sticker{height:58px}
   #app:has(.practice){min-height:calc(100dvh - 22px)}
   .visual{min-height:92px}
-  .practice{grid-template-columns:minmax(0,1fr) minmax(198px,32%);grid-template-rows:auto 1fr auto;column-gap:16px}
-  .practice-footer{display:grid;grid-template-columns:1fr;gap:8px}
-  .practice-footer .primary{min-height:44px;font-size:1em;padding:.3em}
+  .practice{grid-template-columns:minmax(0,1fr) minmax(198px,32%);grid-template-rows:1fr;column-gap:16px}
+
+
   .marks{margin-top:0}
-  .practice-footer .marks button{flex:1}
+
   .practice .board h1{font-size:clamp(1.1em,2.8vw,1.52em)}
-  .meta{grid-column:1/-1;font-size:.85em}
-  .board{grid-row:2/4;gap:3px;padding:8px 12px;border-radius:24px}
+  .meta{font-size:.85em}
+  .board{grid-row:auto;gap:3px;padding:8px 12px;border-radius:24px}
 
   .extra button{padding:.4em .65em;font-size:.88em}
   .controls{display:grid;gap:9px;margin:0;grid-template-columns:1fr}
@@ -334,7 +334,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .caption{justify-items:start}
   .caption b{font-size:1em}
   .sticker{width:39%;height:auto}
-  .filters{margin:12px 0 4px}
+
   .welcome{padding:8px 0 12px 5%}
   .welcome h1{margin-bottom:8px}
   .games{gap:12px}
@@ -379,7 +379,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .welcome h1{font-size:28px;margin-bottom:4px}
   .games{row-gap:10px}
   .game{min-height:65px}
-  .filters{margin:9px 0 8px}
+
 }
 @media(max-width:445px){
   .brand span{display:none}
@@ -428,7 +428,7 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
 }
 @media(max-width:865px){
   .book-info{font-size:1.04em}
-  .round-title{display:none}
+
 }
 @media(max-width:740px),(max-width:980px) and (orientation:portrait){
   .range{display:none}
@@ -481,4 +481,101 @@ dialog p{margin:.5em 0 .9em;font-weight:500;line-height:1.68}
   .cover{padding-top:6px;width:28%}
   .book-info{font-size:.92em;gap:.3em}
   .book-card .primary{min-height:44px}
+}
+
+#bar .parent{width:auto;gap:.4em;padding:0 .8em;color:var(--teal);font-size:.94em;white-space:nowrap}
+.go-back .icon{transform:rotate(180deg)}
+#bar:has(.meta){justify-content:space-between}
+#bar .meta{flex-wrap:nowrap;justify-content:center;min-width:0;gap:clamp(5px,1.4vw,24px)}
+#bar .meta strong{white-space:nowrap;font-size:1em}
+#bar .meta .stars{flex-basis:auto;order:0}
+.book-hero{min-height:clamp(205px,32vh,390px)}
+.book-hero .range{display:block;color:#315d56;font-size:1.1em}
+.lesson{display:grid;gap:clamp(20px,4vh,50px);width:min(100%,49em);margin:clamp(22px,4vh,46px) auto 0;padding:clamp(20px,3.6vh,45px) 4%;background:#fff;border-radius:2em;box-shadow:0 6px #eed9ac;border:2px solid #f6e6cc}
+.lesson-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lesson h2{font-size:clamp(1.3em,2.2vw,1.9em)}
+.lesson .selected-scope{margin:.28em 0 0;color:#73614f}
+.swap{border-radius:1.5em;padding:0 1em;background:#e0f5f3;color:#14675e;white-space:nowrap;min-height:max(46px,3em)}
+.samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4%}
+.samples img{width:100%;height:clamp(95px,17vh,240px);object-fit:contain;align-self:center}
+.lesson .quick{justify-content:center}
+.lesson .primary{width:min(100%,24em);min-height:max(60px,3.1em);font-size:1.4em;gap:.6em}
+.lesson .primary b{font-size:.72em;opacity:.8}
+#panel .units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#panel .units button{display:flex;flex-direction:column;gap:8px;padding:10px 2px;font-size:1em;border-radius:18px}
+.units img{height:clamp(36px,7vh,74px);width:86%;object-fit:contain;background:#fff;border-radius:12px;padding:3px}
+.dialog-head{z-index:2}
+.parent-menu .mode-head{flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.parent-menu h3{font-size:1em;margin:0}
+.parent-menu .round-size{display:flex;align-items:center;gap:4px;color:var(--teal);white-space:nowrap}
+.parent-menu .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+.parent-menu .game{display:flex;flex-direction:row;padding:6px;gap:4%;min-height:78px;border-radius:16px;box-shadow:0 4px var(--base)}
+.parent-menu .sticker{width:30%;height:auto;max-height:60px}
+.parent-menu .caption{justify-items:start;gap:2px}
+.parent-menu .caption b{font-size:1em}
+.parent-menu .caption small{font-size:.81em}
+.parent-menu .review-link{width:100%;justify-content:start;background:#fff4e1;padding:.7em 1em;margin-top:1em;border-radius:18px}
+.review-link .next{margin-left:auto}
+.parent-menu .marks,.parent-menu .extra{margin-top:1em;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.parent-menu .marks span{display:none}
+.parent-menu .extra button:last-child:nth-child(odd){grid-column:1/-1}
+.settings{display:flex;flex-wrap:wrap;gap:8px}
+.settings:not(:first-child){border-top:1px dashed #dfccb3;margin-top:1em;padding-top:1em}
+.settings button{flex:1 0 auto;font-size:.91em;gap:.45em;color:var(--teal)}
+.practice .controls button{flex-direction:row;font-size:1.2em;min-height:max(58px,3em);gap:.55em}
+.practice .controls .primary{--base:var(--gold)}
+.practice .controls .cue{--bg:#d9f3ec;--base:#a7d9cc;color:#145f55}
+@media(max-width:600px){
+  .book-hero{min-height:clamp(158px,26vh,249px)}
+  .book-hero .range{font-size:.86em}
+  .book-hero .welcome{padding-top:0}
+  .lesson{border-radius:24px;gap:clamp(20px,4vh,36px);padding:22px 4% 26px}
+  .lesson .selected-scope{font-size:.86em}
+  .lesson .primary{font-size:1.25em}
+  .lesson h2{font-size:clamp(17px,5vw,23px)}
+  .swap{padding:0 .7em;font-size:.9em;gap:.35em}
+  .samples{grid-template-columns:repeat(2,1fr);gap:12px 6%}
+  .samples img{height:clamp(70px,13vh,150px)}
+  .practice .controls button{font-size:1.16em}
+  #bar:has(.meta){gap:6px}
+  #bar .meta .stars:has(span:nth-child(7)) .icon{width:clamp(11px,3.2vw,17px);height:18px}
+  #bar .meta .stars{gap:1px}
+  #panel .units{gap:10px;grid-template-columns:1fr 1fr}
+  #panel .units button{flex-direction:row;font-size:.94em;gap:6px;padding:8px 3px;justify-content:flex-start}
+  .units img{width:33%;height:44px}
+}
+@media(max-width:390px){
+  .parent-menu .game{font-size:.87em;padding:5px 2px}
+  .settings button{padding:0 .5em;font-size:.84em}
+  #bar .meta:has(.stars span:nth-child(8)){flex-direction:column;gap:2px}
+  #panel .units button{font-size:.83em}
+  .parent-menu .mode-head h3{font-size:.87em}
+  .parent-menu .round-size{font-size:.84em}
+}
+@media(max-width:600px) and (max-height:670px){
+  .lesson{margin-top:18px;padding:15px 4% 21px;gap:16px}
+  .samples img{height:11.5vh}
+  .lesson .primary{min-height:52px}
+  .book-hero{min-height:24vh}
+}
+@media(max-height:590px) and (orientation:landscape){
+  .book-hero{min-height:28vh}
+  .book-hero .welcome h1{font-size:min(6vw,9vh)}
+  .book-hero .range{font-size:.9em}
+  .lesson{display:grid;grid-template-columns:1fr 40%;align-items:center;gap:8px 5%;margin-top:14px;padding:10px 4% 14px}
+  .lesson-head{grid-column:1/-1}
+  .lesson h2{font-size:1.05em}
+  .lesson .selected-scope{font-size:.8em}
+  .lesson .primary{font-size:1.1em;min-height:48px}
+  .samples img{height:15vh}
+  .practice .controls{align-self:center;gap:18px}
+  .practice .controls button{min-height:50px}
+}
+@media(max-height:590px) and (orientation:landscape) and (max-width:600px){
+  .samples{grid-template-columns:repeat(4,1fr)}
+  .practice{grid-template-columns:1fr 150px;grid-template-rows:1fr}
+  .practice .controls{display:grid}
+  .board{gap:2px;padding:5px}
+  .board h1,.reply strong{font-size:1.1em}
+  .visual{min-height:70px}
 }
